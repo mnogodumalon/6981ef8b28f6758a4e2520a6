@@ -9,13 +9,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { StatCard } from '@/components/StatCard';
-import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Dach2026KonferenzRegistrierungDialog } from '@/components/dialogs/Dach2026KonferenzRegistrierungDialog';
 import {
   IconAlertCircle,
   IconSearch,
   IconPencil,
-  IconTrash,
   IconPlus,
   IconUsers,
   IconBuilding,
@@ -39,7 +37,6 @@ export default function DashboardOverview() {
   const [search, setSearch] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editRecord, setEditRecord] = useState<Dach2026KonferenzRegistrierung | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<Dach2026KonferenzRegistrierung | null>(null);
 
   // Suppress unused warnings from enriched data — available for future use
   void enrichedAbendprogrammAnmeldungen;
@@ -83,13 +80,6 @@ export default function DashboardOverview() {
   const handleEdit = async (fields: Dach2026KonferenzRegistrierung['fields']) => {
     if (!editRecord) return;
     await LivingAppsService.updateDach2026KonferenzRegistrierungEntry(editRecord.record_id, fields);
-    fetchAll();
-  };
-
-  const handleDelete = async () => {
-    if (!deleteTarget) return;
-    await LivingAppsService.deleteDach2026KonferenzRegistrierungEntry(deleteTarget.record_id);
-    setDeleteTarget(null);
     fetchAll();
   };
 
@@ -230,15 +220,6 @@ export default function DashboardOverview() {
                           >
                             <IconPencil size={14} className="shrink-0" />
                           </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                            onClick={() => setDeleteTarget(reg)}
-                            title="Löschen"
-                          >
-                            <IconTrash size={14} className="shrink-0" />
-                          </Button>
                         </div>
                       </td>
                     </tr>
@@ -259,13 +240,6 @@ export default function DashboardOverview() {
         enablePhotoScan={AI_PHOTO_SCAN['Dach2026KonferenzRegistrierung']}
       />
 
-      <ConfirmDialog
-        open={!!deleteTarget}
-        title="Registrierung löschen"
-        description={`Soll die Registrierung von ${deleteTarget?.fields.reg_nachname ?? 'diesem Teilnehmer'} wirklich gelöscht werden?`}
-        onConfirm={handleDelete}
-        onClose={() => setDeleteTarget(null)}
-      />
     </div>
   );
 }
